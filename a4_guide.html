@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Arduino Human Following Robot - Complete Documentation</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+  .page {
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .header-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.2);
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 20pt; font-weight: 800; margin-bottom: 4px; color: #ffffff; }
+  .subtitle { font-size: 11pt; color: #94a3b8; }
+  .section-title {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-top: 14px;
+    margin-bottom: 10px;
+  }
+  .grid-2 { display: flex; gap: 14px; margin-bottom: 10px; }
+  .grid-2 > div { flex: 1; }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .card-highlight { background: #eff6ff; border-color: #bfdbfe; }
+  .card-warning { background: #fffbeb; border-left: 4px solid #f59e0b; border-color: #fde68a; }
+  .card-danger { background: #fef2f2; border-left: 4px solid #ef4444; border-color: #fecaca; }
+  .card-success { background: #f0fdf4; border-left: 4px solid #22c55e; border-color: #bbf7d0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; }
+  th { background: #1e293b; color: #ffffff; text-align: left; padding: 7px 10px; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .pin-badge {
+    background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 2px 6px;
+    border-radius: 4px; font-family: monospace; font-size: 9pt;
+  }
+  .oled-box {
+    background: #000000; color: #ffffff; border: 3px solid #334155;
+    border-radius: 8px; padding: 14px; text-align: center; font-family: monospace;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px;
+    font-family: Consolas, monospace; font-size: 7.8pt; line-height: 1.4;
+    white-space: pre-wrap; word-break: break-all; margin: 8px 0; border: 1px solid #334155;
+  }
+  .code-keyword { color: #f43f5e; font-weight: bold; }
+  .code-type { color: #38bdf8; }
+  .code-var { color: #facc15; }
+  .code-comment { color: #64748b; font-style: italic; }
+  .code-num { color: #a78bfa; }
+  .footer-note { font-size: 8pt; color: #94a3b8; text-align: center; border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header-banner">
+    <div class="badge">ARDUINO ROBOTICS DOCUMENTATION</div>
+    <h1>HUMAN FOLLOWING ROBOT</h1>
+    <div class="subtitle">Complete Technical Guide • Arduino Uno • HC-SR04 • 0.96" OLED • L298N Driver</div>
+  </div>
+
+  <div class="section-title">1. Project Overview & Operation Mode</div>
+  <p>
+    This project is an autonomous human-following ground robot. The robot utilizes an HC-SR04 ultrasonic distance sensor to measure the space between the front of the vehicle and a human target. A 0.96" I2C SSD1306 OLED display informs onlookers of the detection state, while an L298N dual H-bridge drives two DC gear motors.
+  </p>
+  <div class="card card-highlight" style="margin-top: 10px;">
+    <b>Forward & Stop Only Control Logic:</b>
+    <ul style="margin-left: 20px; margin-top: 4px;">
+      <li><b>15 cm – 50 cm:</b> Human in range &rarr; Robot drives <b>FORWARD</b> smoothly (185 PWM).</li>
+      <li><b>&lt; 15 cm:</b> Human too close &rarr; Robot safely <b>STOPS</b> (emergency brake without erratic reversing).</li>
+      <li><b>&gt; 50 cm:</b> Target lost &rarr; Robot <b>STOPS</b> and displays <i>HUMAN NOT DETECTED</i>.</li>
+    </ul>
+  </div>
+
+  <div class="section-title">2. Bill of Materials (BOM)</div>
+  <table>
+    <tr><th>Component</th><th>Qty</th><th>Specifications / Purpose</th></tr>
+    <tr><td><b>Arduino Uno</b></td><td>1</td><td>ATmega328P microcontroller board</td></tr>
+    <tr><td><b>HC-SR04 Ultrasonic</b></td><td>1</td><td>Distance measurement (Trig: D9, Echo: D10)</td></tr>
+    <tr><td><b>0.96" OLED Display</b></td><td>1</td><td>128x64 I2C display, SSD1306 controller (SDA: A4, SCL: A5)</td></tr>
+    <tr><td><b>L298N Motor Driver</b></td><td>1</td><td>Dual H-Bridge motor driver (ENA: D5, ENB: D3, IN1-IN4: D6, D7, D8, D4)</td></tr>
+    <tr><td><b>TT Gear Motors</b></td><td>2</td><td>3V–6V DC geared drive motors with rubber wheels</td></tr>
+    <tr><td><b>2WD Chassis Kit</b></td><td>1</td><td>Acrylic robot chassis with front omni-directional caster wheel</td></tr>
+    <tr><td><b>18650 Li-ion Batteries</b></td><td>2</td><td>3.7V cells in series (7.4V nominal, 8.4V max peak)</td></tr>
+    <tr><td><b>Battery Holder</b></td><td>1</td><td>2-slot 18650 holder with leads and ON/OFF switch</td></tr>
+  </table>
+
+  <div class="footer-note">Arduino Human Following Robot Guide • Page 1 of 3</div>
+</div>
+
+<div class="page">
+  <div class="section-title">3. Complete Hardware Pinout & Wiring</div>
+  <div class="grid-2">
+    <div>
+      <div class="card card-highlight">
+        <b>1. 0.96" I2C OLED Display:</b>
+        <table style="margin-top: 6px;">
+          <tr><th>OLED Pin</th><th>Arduino Pin</th></tr>
+          <tr><td>VCC</td><td><span class="pin-badge">5V</span></td></tr>
+          <tr><td>GND</td><td><span class="pin-badge">GND</span></td></tr>
+          <tr><td>SDA</td><td><span class="pin-badge">A4</span></td></tr>
+          <tr><td>SCL</td><td><span class="pin-badge">A5</span></td></tr>
+        </table>
+      </div>
+      <div class="card card-highlight">
+        <b>2. HC-SR04 Ultrasonic:</b>
+        <table style="margin-top: 6px;">
+          <tr><th>Sensor Pin</th><th>Arduino Pin</th></tr>
+          <tr><td>VCC</td><td><span class="pin-badge">5V</span></td></tr>
+          <tr><td>GND</td><td><span class="pin-badge">GND</span></td></tr>
+          <tr><td>Trig</td><td><span class="pin-badge">Pin D9</span></td></tr>
+          <tr><td>Echo</td><td><span class="pin-badge">Pin D10</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card card-highlight">
+        <b>3. L298N Motor Driver Logic:</b>
+        <table style="margin-top: 6px;">
+          <tr><th>L298N Pin</th><th>Arduino Pin</th><th>Role</th></tr>
+          <tr><td>ENA</td><td><span class="pin-badge">Pin D5</span></td><td>Left Motor PWM</td></tr>
+          <tr><td>IN1</td><td><span class="pin-badge">Pin D6</span></td><td>Left Forward</td></tr>
+          <tr><td>IN2</td><td><span class="pin-badge">Pin D7</span></td><td>Left Backward</td></tr>
+          <tr><td>IN3</td><td><span class="pin-badge">Pin D8</span></td><td>Right Forward</td></tr>
+          <tr><td>IN4</td><td><span class="pin-badge">Pin D4</span></td><td>Right Backward</td></tr>
+          <tr><td>ENB</td><td><span class="pin-badge">Pin D3</span></td><td>Right Motor PWM</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">4. Power Distribution & Shared Ground Rules</div>
+  <div class="card card-danger">
+    <b>CRITICAL COMMON GROUND RULE:</b>
+    Battery Negative (–) wire <b>MUST</b> connect to BOTH the L298N GND terminal AND the Arduino Uno GND pin.
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <b>L298N Power Terminals:</b>
+      <ul style="margin-left: 18px; margin-top: 4px; font-size: 9pt;">
+        <li><b>12V Terminal:</b> Connect to Battery Positive (+).</li>
+        <li><b>GND Terminal:</b> Connect to Battery Negative (–) and Arduino GND.</li>
+        <li><b>5V Terminal:</b> Connect to Arduino Uno 5V pin (powers Uno).</li>
+      </ul>
+    </div>
+    <div class="card card-warning">
+      <b>L298N Jumpers:</b>
+      <ul style="margin-left: 18px; margin-top: 4px; font-size: 9pt;">
+        <li><b>Remove ENA & ENB Jumpers:</b> Allows Arduino D5 & D3 PWM speed modulation.</li>
+        <li><b>Keep 5V Regulator Jumper:</b> Enables onboard 5V regulator.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">5. OLED Visual Output Mockups</div>
+  <div class="grid-2">
+    <div>
+      <p style="color: #16a34a; font-weight: bold; margin-bottom: 4px;">STATE 1: HUMAN IN RANGE (&le; 50 cm)</p>
+      <div class="oled-box">
+        <div style="border: 2px solid #fff; padding: 14px;">
+          <h2 style="font-size: 16pt;">HUMAN</h2>
+          <h2 style="font-size: 16pt;">DETECTED</h2>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p style="color: #dc2626; font-weight: bold; margin-bottom: 4px;">STATE 2: HUMAN NOT DETECTED (&gt; 50 cm)</p>
+      <div class="oled-box">
+        <div style="border: 2px solid #fff; padding: 10px;">
+          <h2 style="font-size: 14pt;">HUMAN</h2>
+          <div style="font-size: 12pt; font-weight: bold;">NOT</div>
+          <h2 style="font-size: 14pt;">DETECTED</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Arduino Human Following Robot Guide • Page 2 of 3</div>
+</div>
+
+<div class="page">
+  <div class="section-title">6. Complete Arduino Source Code</div>
+<pre><span class="code-comment">// Arduino Human Following Robot (Forward & Stop Only)</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Wire.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Adafruit_GFX.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Adafruit_SSD1306.h&gt;</span>
+
+<span class="code-keyword">#define</span> SCREEN_WIDTH <span class="code-num">128</span>
+<span class="code-keyword">#define</span> SCREEN_HEIGHT <span class="code-num">64</span>
+<span class="code-keyword">#define</span> OLED_RESET <span class="code-num">-1</span>
+<span class="code-keyword">#define</span> SCREEN_ADDRESS <span class="code-num">0x3C</span>
+
+Adafruit_SSD1306 <span class="code-var">display</span>(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+<span class="code-keyword">const int</span> <span class="code-var">TRIG_PIN</span> = <span class="code-num">9</span>, <span class="code-var">ECHO_PIN</span> = <span class="code-num">10</span>;
+<span class="code-keyword">const int</span> <span class="code-var">ENA</span> = <span class="code-num">5</span>, <span class="code-var">IN1</span> = <span class="code-num">6</span>, <span class="code-var">IN2</span> = <span class="code-num">7</span>, <span class="code-var">IN3</span> = <span class="code-num">8</span>, <span class="code-var">IN4</span> = <span class="code-num">4</span>, <span class="code-var">ENB</span> = <span class="code-num">3</span>;
+<span class="code-keyword">const int</span> <span class="code-var">STOP_CLOSE_DISTANCE</span> = <span class="code-num">15</span>, <span class="code-var">MAX_FOLLOW_DISTANCE</span> = <span class="code-num">50</span>, <span class="code-var">FORWARD_SPEED</span> = <span class="code-num">185</span>;
+
+<span class="code-keyword">int</span> <span class="code-var">currentDistance</span> = <span class="code-num">0</span>;
+<span class="code-keyword">bool</span> <span class="code-var">humanDetected</span> = <span class="code-keyword">false</span>;
+
+<span class="code-keyword">void</span> <span class="code-var">setup</span>() {
+  Serial.begin(<span class="code-num">115200</span>);
+  pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT);
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT); pinMode(ENB, OUTPUT);
+  stopMotors();
+  display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS);
+  updateDisplay();
+}
+
+<span class="code-keyword">void</span> <span class="code-var">loop</span>() {
+  currentDistance = getDistance();
+  updateRobotBehavior();
+  updateDisplay();
+  delay(<span class="code-num">40</span>);
+}
+
+<span class="code-keyword">int</span> <span class="code-var">getDistance</span>() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(<span class="code-num">2</span>);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(<span class="code-num">10</span>);
+  digitalWrite(TRIG_PIN, LOW);
+  <span class="code-keyword">long</span> duration = pulseIn(ECHO_PIN, HIGH, <span class="code-num">24000</span>);
+  <span class="code-keyword">if</span> (duration == <span class="code-num">0</span>) <span class="code-keyword">return</span> <span class="code-num">100</span>;
+  <span class="code-keyword">int</span> dist = duration * <span class="code-num">0.034</span> / <span class="code-num">2</span>;
+  <span class="code-keyword">return</span> (dist &lt;= <span class="code-num">0</span>) ? <span class="code-num">100</span> : dist;
+}
+
+<span class="code-keyword">void</span> <span class="code-var">updateRobotBehavior</span>() {
+  <span class="code-keyword">if</span> (currentDistance &gt; <span class="code-num">0</span> &amp;&amp; currentDistance &lt;= MAX_FOLLOW_DISTANCE) {
+    humanDetected = <span class="code-keyword">true</span>;
+    <span class="code-keyword">if</span> (currentDistance &gt;= STOP_CLOSE_DISTANCE) { moveForward(FORWARD_SPEED); <span class="code-keyword">return</span>; }
+    <span class="code-keyword">else</span> { stopMotors(); <span class="code-keyword">return</span>; }
+  }
+  humanDetected = <span class="code-keyword">false</span>;
+  stopMotors();
+}
+
+<span class="code-keyword">void</span> <span class="code-var">moveForward</span>(<span class="code-keyword">int</span> speed) {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW); analogWrite(ENA, constrain(speed, <span class="code-num">0</span>, <span class="code-num">255</span>));
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW); analogWrite(ENB, constrain(speed, <span class="code-num">0</span>, <span class="code-num">255</span>));
+}
+
+<span class="code-keyword">void</span> <span class="code-var">stopMotors</span>() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+  analogWrite(ENA, <span class="code-num">0</span>); analogWrite(ENB, <span class="code-num">0</span>);
+}
+
+<span class="code-keyword">void</span> <span class="code-var">updateDisplay</span>() {
+  display.clearDisplay();
+  <span class="code-keyword">if</span> (humanDetected) {
+    display.drawRect(<span class="code-num">2</span>, <span class="code-num">2</span>, <span class="code-num">124</span>, <span class="code-num">60</span>, SSD1306_WHITE); display.drawRect(<span class="code-num">4</span>, <span class="code-num">4</span>, <span class="code-num">120</span>, <span class="code-num">56</span>, SSD1306_WHITE);
+    display.setTextSize(<span class="code-num">2</span>); display.setTextColor(SSD1306_WHITE);
+    display.setCursor(<span class="code-num">34</span>, <span class="code-num">14</span>); display.print(F(<span class="code-type">"HUMAN"</span>));
+    display.setCursor(<span class="code-num">16</span>, <span class="code-num">36</span>); display.print(F(<span class="code-type">"DETECTED"</span>));
+  } <span class="code-keyword">else</span> {
+    display.drawRect(<span class="code-num">2</span>, <span class="code-num">2</span>, <span class="code-num">124</span>, <span class="code-num">60</span>, SSD1306_WHITE);
+    display.setTextSize(<span class="code-num">2</span>); display.setTextColor(SSD1306_WHITE);
+    display.setCursor(<span class="code-num">34</span>, <span class="code-num">7</span>); display.print(F(<span class="code-type">"HUMAN"</span>));
+    display.setCursor(<span class="code-num">46</span>, <span class="code-num">25</span>); display.print(F(<span class="code-type">"NOT"</span>));
+    display.setCursor(<span class="code-num">16</span>, <span class="code-num">43</span>); display.print(F(<span class="code-type">"DETECTED"</span>));
+  }
+  display.display();
+}</pre>
+
+  <div class="footer-note">Arduino Human Following Robot Guide • Page 3 of 3</div>
+</div>
+
+</body>
+</html>

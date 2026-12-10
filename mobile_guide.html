@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino Human Following Robot - Mobile Handbook</title>
+<style>
+  @page {
+    size: 120mm 215mm; /* Standard 6.5" Phone Aspect Ratio (9:16) */
+    margin: 8mm 7mm;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .page {
+    page-break-after: always;
+    break-after: page;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .page:last-child {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Header Card */
+  .header-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 14px 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.25);
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 4px;
+    color: #ffffff;
+  }
+
+  .subtitle {
+    font-size: 9.5pt;
+    color: #94a3b8;
+  }
+
+  .section-title {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    margin-top: 2px;
+  }
+
+  /* Cards */
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+
+  .card-highlight {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+
+  .card-warning {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+  }
+
+  .card-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #22c55e;
+  }
+
+  .card-danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #ef4444;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 8px 0;
+    font-size: 9pt;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 6px;
+    font-weight: 600;
+    font-size: 8.5pt;
+  }
+
+  td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Badges */
+  .pin-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+  }
+
+  .pwr-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+  }
+
+  .gnd-badge {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+  }
+
+  /* OLED Visual Simulator */
+  .oled-box {
+    background: #000000;
+    color: #ffffff;
+    border: 3px solid #334155;
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    font-family: 'Courier New', Courier, monospace;
+    margin: 8px 0;
+  }
+
+  .oled-inner-detected {
+    border: 2px solid #ffffff;
+    padding: 12px 6px;
+    background: #000000;
+  }
+
+  .oled-inner-detected h2 {
+    font-size: 16pt;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 0;
+    color: #ffffff;
+  }
+
+  .oled-inner-not {
+    border: 2px solid #ffffff;
+    padding: 10px 6px;
+    background: #000000;
+  }
+
+  .oled-inner-not h2 {
+    font-size: 14pt;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    margin: 0;
+    color: #ffffff;
+  }
+
+  /* Code Block */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.2pt;
+    line-height: 1.35;
+    overflow-x: hidden;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 5px 0;
+    border: 1px solid #334155;
+  }
+
+  .code-keyword { color: #f43f5e; font-weight: bold; }
+  .code-type { color: #38bdf8; }
+  .code-var { color: #facc15; }
+  .code-comment { color: #64748b; font-style: italic; }
+  .code-num { color: #a78bfa; }
+
+  ul, ol {
+    margin-left: 16px;
+    margin-top: 3px;
+    margin-bottom: 4px;
+    font-size: 9pt;
+  }
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  .footer-note {
+    font-size: 7.5pt;
+    color: #94a3b8;
+    text-align: center;
+    padding-top: 6px;
+    border-top: 1px dashed #cbd5e1;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & OVERVIEW ==================== -->
+<div class="page">
+  <div class="header-card">
+    <div class="header-badge">ARDUINO ROBOTICS HANDBOOK</div>
+    <h1>HUMAN FOLLOWING ROBOT</h1>
+    <div class="subtitle">Ultrasonic + 0.96" OLED + L298N + Arduino Uno</div>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 10pt; color: #1e3a8a; margin-bottom: 4px;">🚀 PROJECT OVERVIEW</div>
+    <p style="font-size: 8.8pt; color: #334155;">
+      An autonomous robotic vehicle engineered with an <b>Arduino Uno</b>, <b>HC-SR04 Ultrasonic Sensor</b>, and an interactive <b>0.96" I2C OLED display</b>.
+    </p>
+    <p style="font-size: 8.8pt; color: #334155; margin-top: 4px;">
+      The robot actively measures the distance to a person in front of it and smoothly drives <b>FORWARD</b> to follow. If the human stops or steps within safe distance, the robot immediately <b>STOPS</b> without erratic reversing.
+    </p>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 9pt; color: #15803d; margin-bottom: 3px;">✨ KEY FEATURES</div>
+    <ul style="font-size: 8.5pt; color: #166534;">
+      <li><b>Ultra-Clean OLED GUI</b>: Centered, high-contrast display showing detection status.</li>
+      <li><b>Safety Brake Distance</b>: Automatically stops at &lt; 15 cm.</li>
+      <li><b>Stable Follow Zone</b>: 15 cm to 50 cm follow tracking.</li>
+      <li><b>PWM Speed Modulation</b>: Cruising speed for optimal torque.</li>
+    </ul>
+  </div>
+
+  <div class="footer-note">Page 1 • Arduino Robotics Project Handbook</div>
+</div>
+
+<!-- ==================== PAGE 2: CORE SPECIFICATIONS ==================== -->
+<div class="page">
+  <div class="section-title">⚙️ SYSTEM SPECIFICATIONS</div>
+  <p style="font-size: 8.5pt; color: #64748b; margin-bottom: 4px;">Technical architecture and hardware ratings:</p>
+
+  <table>
+    <tr><th>Parameter</th><th>Specification</th></tr>
+    <tr><td>Microcontroller</td><td><b>Arduino Uno (ATmega328P)</b></td></tr>
+    <tr><td>Operating Voltage</td><td>5V DC (Logic)</td></tr>
+    <tr><td>Distance Ranger</td><td><b>HC-SR04 Ultrasonic</b></td></tr>
+    <tr><td>Ultrasonic Pins</td><td><b>Trig: Pin D9 | Echo: Pin D10</b></td></tr>
+    <tr><td>Display Module</td><td><b>0.96" SSD1306 I2C OLED</b></td></tr>
+    <tr><td>Display Resolution</td><td>128 × 64 Pixels</td></tr>
+    <tr><td>Display Pins</td><td><b>SDA: Pin A4 | SCL: Pin A5</b></td></tr>
+    <tr><td>I2C Address</td><td>0x3C (Standard)</td></tr>
+    <tr><td>Motor Controller</td><td><b>L298N Dual H-Bridge</b></td></tr>
+    <tr><td>Motor PWM Pins</td><td><b>ENA: D5 (PWM) | ENB: D3 (PWM)</b></td></tr>
+    <tr><td>Motor Direction Pins</td><td><b>IN1: D6, IN2: D7, IN3: D8, IN4: D4</b></td></tr>
+    <tr><td>Follow Distance</td><td><b>15 cm – 50 cm</b></td></tr>
+    <tr><td>Stop Distance</td><td><b>&lt; 15 cm</b></td></tr>
+    <tr><td>Power Source</td><td><b>2× 18650 Li-ion (7.4V – 8.4V)</b></td></tr>
+  </table>
+
+  <div class="footer-note">Page 2 • Technical Specifications</div>
+</div>
+
+<!-- ==================== PAGE 3: BILL OF MATERIALS ==================== -->
+<div class="page">
+  <div class="section-title">📦 BILL OF MATERIALS (BOM)</div>
+  <p style="font-size: 8.5pt; color: #64748b; margin-bottom: 4px;">Components checklist required to build this robot:</p>
+
+  <table>
+    <tr><th>Item</th><th>Qty</th><th>Description</th></tr>
+    <tr>
+      <td><b>Arduino Uno</b></td>
+      <td>1</td>
+      <td>Microcontroller board with ATmega328P</td>
+    </tr>
+    <tr>
+      <td><b>HC-SR04 Sensor</b></td>
+      <td>1</td>
+      <td>Ultrasonic distance ranger (2cm–400cm)</td>
+    </tr>
+    <tr>
+      <td><b>0.96" I2C OLED</b></td>
+      <td>1</td>
+      <td>Monochrome SSD1306 128x64 display</td>
+    </tr>
+    <tr>
+      <td><b>L298N Driver</b></td>
+      <td>1</td>
+      <td>Dual H-bridge 2A motor driver board</td>
+    </tr>
+    <tr>
+      <td><b>TT Gear Motors</b></td>
+      <td>2</td>
+      <td>3V–6V DC yellow geared motors with rubber tires</td>
+    </tr>
+    <tr>
+      <td><b>Robot Chassis</b></td>
+      <td>1</td>
+      <td>2WD acrylic base with front caster wheel</td>
+    </tr>
+    <tr>
+      <td><b>18650 Li-Ion Cells</b></td>
+      <td>2</td>
+      <td>3.7V rechargeable batteries (in series)</td>
+    </tr>
+    <tr>
+      <td><b>Battery Holder</b></td>
+      <td>1</td>
+      <td>2-slot 18650 case with leads & power switch</td>
+    </tr>
+    <tr>
+      <td><b>Jumper Wires</b></td>
+      <td>Misc</td>
+      <td>Male-to-Female and Male-to-Male wires</td>
+    </tr>
+  </table>
+
+  <div class="card card-warning" style="margin-top: 4px;">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #b45309;">⚠️ BATTERY VOLTAGE CHECK</div>
+    <p style="font-size: 8pt; color: #92400e;">
+      Ensure 18650 batteries are fully charged (4.1V–4.2V each, 8.2V–8.4V total). Below 7.0V total, motor torque drops and the Arduino may reset.
+    </p>
+  </div>
+
+  <div class="footer-note">Page 3 • Components & Bill of Materials</div>
+</div>
+
+<!-- ==================== PAGE 4: WIRING PART 1 ==================== -->
+<div class="page">
+  <div class="section-title">🔌 WIRING: SENSOR & OLED</div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 9.5pt; color: #1e3a8a; margin-bottom: 4px;">1. 0.96" I2C OLED DISPLAY CONNECTIONS</div>
+    <table>
+      <tr><th>OLED Pin</th><th>Arduino Uno Pin</th><th>Function</th></tr>
+      <tr><td><b>VCC</b></td><td><span class="pwr-badge">5V</span></td><td>Power Supply</td></tr>
+      <tr><td><b>GND</b></td><td><span class="gnd-badge">GND</span></td><td>Ground Reference</td></tr>
+      <tr><td><b>SDA</b></td><td><span class="pin-badge">Pin A4</span></td><td>I2C Data Bus</td></tr>
+      <tr><td><b>SCL</b></td><td><span class="pin-badge">Pin A5</span></td><td>I2C Clock Bus</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 9.5pt; color: #1e3a8a; margin-bottom: 4px;">2. HC-SR04 ULTRASONIC SENSOR</div>
+    <table>
+      <tr><th>Sensor Pin</th><th>Arduino Uno Pin</th><th>Function</th></tr>
+      <tr><td><b>VCC</b></td><td><span class="pwr-badge">5V</span></td><td>Power Supply</td></tr>
+      <tr><td><b>GND</b></td><td><span class="gnd-badge">GND</span></td><td>Ground Reference</td></tr>
+      <tr><td><b>Trig</b></td><td><span class="pin-badge">Pin D9</span></td><td>10μs Trigger Pulse</td></tr>
+      <tr><td><b>Echo</b></td><td><span class="pin-badge">Pin D10</span></td><td>Echo Pulse Timing</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #15803d;">💡 MOUNTING TIP</div>
+    <p style="font-size: 8pt; color: #166534;">
+      Mount the ultrasonic sensor centered horizontally and parallel to the ground (not tilted down) so it does not bounce pulses off the floor!
+    </p>
+  </div>
+
+  <div class="footer-note">Page 4 • Sensor & Display Wiring</div>
+</div>
+
+<!-- ==================== PAGE 5: WIRING PART 2 ==================== -->
+<div class="page">
+  <div class="section-title">🚗 WIRING: L298N MOTOR DRIVER</div>
+  <p style="font-size: 8.5pt; color: #64748b; margin-bottom: 4px;">Arduino Uno control pins to L298N logic header:</p>
+
+  <table>
+    <tr><th>L298N Header</th><th>Arduino Uno Pin</th><th>Role in Robot</th></tr>
+    <tr><td><b>ENA</b></td><td><span class="pin-badge">Pin D5</span> (PWM)</td><td>Left Motor Speed</td></tr>
+    <tr><td><b>IN1</b></td><td><span class="pin-badge">Pin D6</span></td><td>Left Motor Forward</td></tr>
+    <tr><td><b>IN2</b></td><td><span class="pin-badge">Pin D7</span></td><td>Left Motor Reverse (LOW)</td></tr>
+    <tr><td><b>IN3</b></td><td><span class="pin-badge">Pin D8</span></td><td>Right Motor Forward</td></tr>
+    <tr><td><b>IN4</b></td><td><span class="pin-badge">Pin D4</span></td><td>Right Motor Reverse (LOW)</td></tr>
+    <tr><td><b>ENB</b></td><td><span class="pin-badge">Pin D3</span> (PWM)</td><td>Right Motor Speed</td></tr>
+  </table>
+
+  <div class="card card-warning" style="margin-top: 6px;">
+    <div style="font-weight: 700; font-size: 8.8pt; color: #b45309;">⚠️ REMOVE ENA & ENB JUMPER CAPS</div>
+    <p style="font-size: 8.2pt; color: #92400e;">
+      Pull off the two black jumper caps on the L298N pins labeled <b>ENA</b> and <b>ENB</b>. Connecting them to Arduino pins <b>D5</b> and <b>D3</b> allows precise PWM motor speed control!
+    </p>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #0f172a; margin-bottom: 2px;">DC MOTORS TERMINALS:</div>
+    <p style="font-size: 8pt; color: #475569;">
+      • Left TT Motor wires &rarr; L298N <b>OUT1</b> & <b>OUT2</b> screw terminals<br>
+      • Right TT Motor wires &rarr; L298N <b>OUT3</b> & <b>OUT4</b> screw terminals
+    </p>
+  </div>
+
+  <div class="footer-note">Page 5 • Motor Driver Wiring</div>
+</div>
+
+<!-- ==================== PAGE 6: POWER & COMMON GROUND ==================== -->
+<div class="page">
+  <div class="section-title">⚡ POWER & COMMON GROUND</div>
+
+  <div class="card card-danger">
+    <div style="font-weight: 700; font-size: 9.2pt; color: #b91c1c; margin-bottom: 2px;">RULE #1: SHARED COMMON GROUND (MANDATORY)</div>
+    <p style="font-size: 8.2pt; color: #991b1b;">
+      The battery negative (–) wire <b>MUST</b> connect to BOTH the L298N GND terminal AND the Arduino Uno GND pin! Without this connection, control signals float and motors will fail to turn.
+    </p>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 9pt; color: #1e3a8a; margin-bottom: 4px;">POWER TERMINAL WIRING DIAGRAM</div>
+    <table>
+      <tr><th>Terminal</th><th>Connects To</th></tr>
+      <tr>
+        <td><b>L298N 12V</b></td>
+        <td><b>Battery Positive (+)</b> (7.4V – 8.4V)</td>
+      </tr>
+      <tr>
+        <td><b>L298N GND</b></td>
+        <td><b>Battery Negative (–)</b> AND <b>Arduino Uno GND</b></td>
+      </tr>
+      <tr>
+        <td><b>L298N 5V</b></td>
+        <td><b>Arduino Uno 5V pin</b> (Powers Uno from L298N)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #15803d; margin-bottom: 2px;">5V REGULATOR JUMPER</div>
+    <p style="font-size: 8pt; color: #166534;">
+      Leave the <b>5V Enable Jumper</b> in place behind the screw terminals on the L298N board. This activates the L298N 5V regulator, which powers the Arduino Uno cleanly from the battery!
+    </p>
+  </div>
+
+  <div class="footer-note">Page 6 • Power Architecture & Grounding</div>
+</div>
+
+<!-- ==================== PAGE 7: TRACKING LOGIC ==================== -->
+<div class="page">
+  <div class="section-title">🧠 TRACKING ALGORITHM & LOGIC</div>
+
+  <p style="font-size: 8.5pt; color: #475569; margin-bottom: 4px;">
+    The robot operates a high-speed distance loop evaluating target presence every 40 milliseconds:
+  </p>
+
+  <table>
+    <tr><th>Distance</th><th>State</th><th>Action</th></tr>
+    <tr>
+      <td><b>15 cm – 50 cm</b></td>
+      <td><span style="color:#16a34a; font-weight:bold;">DETECTED</span></td>
+      <td><b>FORWARD</b> (Speed: 185 PWM)</td>
+    </tr>
+    <tr>
+      <td><b>&lt; 15 cm</b></td>
+      <td><span style="color:#16a34a; font-weight:bold;">DETECTED</span></td>
+      <td><b>STOP</b> (Safety Brake)</td>
+    </tr>
+    <tr>
+      <td><b>&gt; 50 cm / None</b></td>
+      <td><span style="color:#dc2626; font-weight:bold;">NOT DETECTED</span></td>
+      <td><b>STOP</b> (Target Lost)</td>
+    </tr>
+  </table>
+
+  <div class="card card-highlight" style="margin-top: 6px;">
+    <div style="font-weight: 700; font-size: 9pt; color: #1e3a8a; margin-bottom: 2px;">DISTANCE MATH:</div>
+    <p style="font-size: 8.2pt; color: #334155;">
+      Arduino pulses Trig for 10μs, then measures Echo high time using <code>pulseIn()</code>:
+    </p>
+    <div style="background:#0f172a; color:#38bdf8; padding:5px; border-radius:4px; font-family:monospace; font-size:8pt; text-align:center; margin:4px 0;">
+      distance_cm = (duration_us * 0.034) / 2
+    </div>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #15803d; margin-bottom: 2px;">WHY FORWARD & STOP?</div>
+    <p style="font-size: 8pt; color: #166534;">
+      Simple and robust! Reversing often causes robot oscillations and wheel slipping. Stopping gracefully within 15 cm creates a natural, predictable interaction.
+    </p>
+  </div>
+
+  <div class="footer-note">Page 7 • Robot Decision Logic</div>
+</div>
+
+<!-- ==================== PAGE 8: OLED DISPLAY ==================== -->
+<div class="page">
+  <div class="section-title">📺 0.96" OLED DISPLAY GUI</div>
+  <p style="font-size: 8.5pt; color: #475569; margin-bottom: 4px;">
+    The OLED display presents clear, centered status text readable from a standing distance:
+  </p>
+
+  <p style="font-size: 8.5pt; font-weight: 700; color: #16a34a; margin-top: 4px;">
+    STATE 1: HUMAN IN RANGE (15 cm – 50 cm)
+  </p>
+  <div class="oled-box">
+    <div class="oled-inner-detected">
+      <h2>HUMAN</h2>
+      <div style="height: 6px;"></div>
+      <h2>DETECTED</h2>
+    </div>
+  </div>
+  <p style="font-size: 8pt; color: #64748b; margin-bottom: 6px;">
+    &rarr; Robot moves forward (or stops if &lt; 15 cm).
+  </p>
+
+  <p style="font-size: 8.5pt; font-weight: 700; color: #dc2626; margin-top: 4px;">
+    STATE 2: HUMAN OUT OF RANGE (&gt; 50 cm)
+  </p>
+  <div class="oled-box">
+    <div class="oled-inner-not">
+      <h2>HUMAN</h2>
+      <div style="font-size: 11pt; font-weight: 800; margin: 2px 0;">NOT</div>
+      <h2>DETECTED</h2>
+    </div>
+  </div>
+  <p style="font-size: 8pt; color: #64748b;">
+    &rarr; Motors stop immediately until target is back in range.
+  </p>
+
+  <div class="footer-note">Page 8 • OLED GUI Output</div>
+</div>
+
+<!-- ==================== PAGE 9: CODE PART 1 ==================== -->
+<div class="page">
+  <div class="section-title">💻 ARDUINO CODE (1/3)</div>
+  <p style="font-size: 7.8pt; color: #64748b;">Includes, pin constants & setup routine:</p>
+
+<pre><span class="code-comment">// Arduino Human Following Robot (Forward & Stop)</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Wire.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Adafruit_GFX.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-type">&lt;Adafruit_SSD1306.h&gt;</span>
+
+<span class="code-keyword">#define</span> SCREEN_WIDTH <span class="code-num">128</span>
+<span class="code-keyword">#define</span> SCREEN_HEIGHT <span class="code-num">64</span>
+<span class="code-keyword">#define</span> OLED_RESET <span class="code-num">-1</span>
+<span class="code-keyword">#define</span> SCREEN_ADDRESS <span class="code-num">0x3C</span>
+
+Adafruit_SSD1306 <span class="code-var">display</span>(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+<span class="code-keyword">const int</span> <span class="code-var">TRIG_PIN</span> = <span class="code-num">9</span>;
+<span class="code-keyword">const int</span> <span class="code-var">ECHO_PIN</span> = <span class="code-num">10</span>;
+
+<span class="code-keyword">const int</span> <span class="code-var">ENA</span> = <span class="code-num">5</span>;  <span class="code-comment">// Left Speed PWM</span>
+<span class="code-keyword">const int</span> <span class="code-var">IN1</span> = <span class="code-num">6</span>;  <span class="code-comment">// Left Forward</span>
+<span class="code-keyword">const int</span> <span class="code-var">IN2</span> = <span class="code-num">7</span>;  <span class="code-comment">// Left Backward</span>
+<span class="code-keyword">const int</span> <span class="code-var">IN3</span> = <span class="code-num">8</span>;  <span class="code-comment">// Right Forward</span>
+<span class="code-keyword">const int</span> <span class="code-var">IN4</span> = <span class="code-num">4</span>;  <span class="code-comment">// Right Backward</span>
+<span class="code-keyword">const int</span> <span class="code-var">ENB</span> = <span class="code-num">3</span>;  <span class="code-comment">// Right Speed PWM</span>
+
+<span class="code-keyword">const int</span> <span class="code-var">STOP_CLOSE_DISTANCE</span> = <span class="code-num">15</span>;
+<span class="code-keyword">const int</span> <span class="code-var">MAX_FOLLOW_DISTANCE</span> = <span class="code-num">50</span>;
+<span class="code-keyword">const int</span> <span class="code-var">FORWARD_SPEED</span> = <span class="code-num">185</span>;
+
+<span class="code-keyword">int</span> <span class="code-var">currentDistance</span> = <span class="code-num">0</span>;
+<span class="code-keyword">bool</span> <span class="code-var">humanDetected</span> = <span class="code-keyword">false</span>;
+
+<span class="code-keyword">void</span> <span class="code-var">setup</span>() {
+  Serial.begin(<span class="code-num">115200</span>);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  stopMotors();
+
+  <span class="code-keyword">if</span> (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    <span class="code-keyword">while</span> (<span class="code-keyword">true</span>);
+  }
+  updateDisplay();
+}</pre>
+
+  <div class="footer-note">Page 9 • Arduino Source Code (Part 1)</div>
+</div>
+
+<!-- ==================== PAGE 10: CODE PART 2 ==================== -->
+<div class="page">
+  <div class="section-title">💻 ARDUINO CODE (2/3)</div>
+  <p style="font-size: 7.8pt; color: #64748b;">Loop, distance sensing & decision logic:</p>
+
+<pre><span class="code-keyword">void</span> <span class="code-var">loop</span>() {
+  currentDistance = getDistance();
+  updateRobotBehavior();
+  updateDisplay();
+  delay(<span class="code-num">40</span>);
+}
+
+<span class="code-keyword">int</span> <span class="code-var">getDistance</span>() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(<span class="code-num">2</span>);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(<span class="code-num">10</span>);
+  digitalWrite(TRIG_PIN, LOW);
+
+  <span class="code-keyword">long</span> duration = pulseIn(ECHO_PIN, HIGH, <span class="code-num">24000</span>);
+  <span class="code-keyword">if</span> (duration == <span class="code-num">0</span>) <span class="code-keyword">return</span> <span class="code-num">100</span>;
+
+  <span class="code-keyword">int</span> dist = duration * <span class="code-num">0.034</span> / <span class="code-num">2</span>;
+  <span class="code-keyword">if</span> (dist &lt;= <span class="code-num">0</span>) dist = <span class="code-num">100</span>;
+  <span class="code-keyword">return</span> dist;
+}
+
+<span class="code-keyword">void</span> <span class="code-var">updateRobotBehavior</span>() {
+  <span class="code-keyword">if</span> (currentDistance &gt; <span class="code-num">0</span> &amp;&amp; currentDistance &lt;= MAX_FOLLOW_DISTANCE) {
+    humanDetected = <span class="code-keyword">true</span>;
+
+    <span class="code-keyword">if</span> (currentDistance &gt;= STOP_CLOSE_DISTANCE) {
+      moveForward(FORWARD_SPEED);
+      <span class="code-keyword">return</span>;
+    } <span class="code-keyword">else</span> {
+      stopMotors();
+      <span class="code-keyword">return</span>;
+    }
+  }
+
+  humanDetected = <span class="code-keyword">false</span>;
+  stopMotors();
+}</pre>
+
+  <div class="footer-note">Page 10 • Arduino Source Code (Part 2)</div>
+</div>
+
+<!-- ==================== PAGE 11: CODE PART 3 ==================== -->
+<div class="page">
+  <div class="section-title">💻 ARDUINO CODE (3/3)</div>
+  <p style="font-size: 7.8pt; color: #64748b;">Motor drive functions and OLED drawing routine:</p>
+
+<pre><span class="code-keyword">void</span> <span class="code-var">moveForward</span>(<span class="code-keyword">int</span> speed) {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  analogWrite(ENA, constrain(speed, <span class="code-num">0</span>, <span class="code-num">255</span>));
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENB, constrain(speed, <span class="code-num">0</span>, <span class="code-num">255</span>));
+}
+
+<span class="code-keyword">void</span> <span class="code-var">stopMotors</span>() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, <span class="code-num">0</span>);
+  analogWrite(ENB, <span class="code-num">0</span>);
+}
+
+<span class="code-keyword">void</span> <span class="code-var">updateDisplay</span>() {
+  display.clearDisplay();
+
+  <span class="code-keyword">if</span> (humanDetected) {
+    display.drawRect(<span class="code-num">2</span>, <span class="code-num">2</span>, <span class="code-num">124</span>, <span class="code-num">60</span>, SSD1306_WHITE);
+    display.drawRect(<span class="code-num">4</span>, <span class="code-num">4</span>, <span class="code-num">120</span>, <span class="code-num">56</span>, SSD1306_WHITE);
+    display.setTextSize(<span class="code-num">2</span>);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(<span class="code-num">34</span>, <span class="code-num">14</span>);
+    display.print(F(<span class="code-type">"HUMAN"</span>));
+    display.setCursor(<span class="code-num">16</span>, <span class="code-num">36</span>);
+    display.print(F(<span class="code-type">"DETECTED"</span>));
+  } <span class="code-keyword">else</span> {
+    display.drawRect(<span class="code-num">2</span>, <span class="code-num">2</span>, <span class="code-num">124</span>, <span class="code-num">60</span>, SSD1306_WHITE);
+    display.setTextSize(<span class="code-num">2</span>);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(<span class="code-num">34</span>, <span class="code-num">7</span>);
+    display.print(F(<span class="code-type">"HUMAN"</span>));
+    display.setCursor(<span class="code-num">46</span>, <span class="code-num">25</span>);
+    display.print(F(<span class="code-type">"NOT"</span>));
+    display.setCursor(<span class="code-num">16</span>, <span class="code-num">43</span>);
+    display.print(F(<span class="code-type">"DETECTED"</span>));
+  }
+  display.display();
+}</pre>
+
+  <div class="footer-note">Page 11 • Arduino Source Code (Part 3)</div>
+</div>
+
+<!-- ==================== PAGE 12: ASSEMBLY & TESTING ==================== -->
+<div class="page">
+  <div class="section-title">🛠️ STEP-BY-STEP TESTING GUIDE</div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 8.8pt; color: #1e3a8a;">STEP 1: BENCH TEST (OFF GROUND)</div>
+    <p style="font-size: 8pt; color: #334155;">
+      Elevate the robot on a mug or block so both wheels can spin freely in the air without driving away.
+    </p>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 8.8pt; color: #1e3a8a;">STEP 2: POWER ON & OLED CHECK</div>
+    <p style="font-size: 8pt; color: #334155;">
+      Switch on battery power. The OLED should light up and display <b>"HUMAN NOT DETECTED"</b> with motors remaining still.
+    </p>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 8.8pt; color: #1e3a8a;">STEP 3: SENSOR TRIGGER TEST</div>
+    <p style="font-size: 8pt; color: #334155;">
+      Hold your hand ~30 cm in front of the sensor. The OLED must switch to <b>"HUMAN DETECTED"</b> and both wheels spin forward.
+    </p>
+  </div>
+
+  <div class="card card-warning">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #b45309;">WHEEL REVERSING INSTEAD OF FORWARD?</div>
+    <p style="font-size: 8pt; color: #92400e;">
+      Swap that motor's 2 wires at the L298N screw terminal (swap OUT1/OUT2 for Left, or OUT3/OUT4 for Right).
+    </p>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 8.8pt; color: #15803d;">STEP 4: FLOOR TEST</div>
+    <p style="font-size: 8pt; color: #166534;">
+      Place on the floor. Stand 35 cm in front. As you walk slowly forward, the robot follows smoothly behind you!
+    </p>
+  </div>
+
+  <div class="footer-note">Page 12 • Assembly & Calibration Guide</div>
+</div>
+
+<!-- ==================== PAGE 13: TROUBLESHOOTING ==================== -->
+<div class="page">
+  <div class="section-title">❓ TROUBLESHOOTING & FAQS</div>
+
+  <div class="card card-danger">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #b91c1c;">1. ONE MOTOR NOT SPINNING</div>
+    <p style="font-size: 7.8pt; color: #334155;">
+      • Check the wire into <b>ENA (Pin D5)</b> or <b>ENB (Pin D3)</b>.<br>
+      • Ensure screw terminal clamps bare copper, not plastic insulation.<br>
+      • Check battery voltage is &ge; 7.4V.
+    </p>
+  </div>
+
+  <div class="card card-warning">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #b45309;">2. ARDUINO RESETS WHEN MOTORS START</div>
+    <p style="font-size: 7.8pt; color: #334155;">
+      Motors draw a high startup current surge causing a voltage brownout.<br>
+      • Re-charge your 18650 batteries.<br>
+      • Add a 100μF–470μF capacitor across Arduino 5V and GND.
+    </p>
+  </div>
+
+  <div class="card card-highlight">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #1d4ed8;">3. OLED SCREEN IS BLANK</div>
+    <p style="font-size: 7.8pt; color: #334155;">
+      • Ensure SDA is connected to <b>A4</b> and SCL to <b>A5</b>.<br>
+      • Verify OLED VCC is 5V and GND is connected.
+    </p>
+  </div>
+
+  <div class="card card-success">
+    <div style="font-weight: 700; font-size: 8.5pt; color: #047857;">4. FALSE DETECTIONS</div>
+    <p style="font-size: 7.8pt; color: #334155;">
+      • Ensure the ultrasonic sensor points straight forward (not angled towards the floor).
+    </p>
+  </div>
+
+  <div class="footer-note">Page 13 • Troubleshooting & Support</div>
+</div>
+
+</body>
+</html>
